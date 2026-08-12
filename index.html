@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ムビタイプ診断</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Arial", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: linear-gradient(135deg, #ffe5f0, #e8e7ff);
+    color: #444;
+}
+
+.container {
+    max-width: 550px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 30px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    width: 100%;
+    background: rgba(255,255,255,0.95);
+    border-radius: 30px;
+    padding: 30px 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+h1 {
+    color: #e95c9f;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #888;
+    margin-bottom: 30px;
+}
+
+.start-text {
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+button {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 15px;
+    margin: 8px 0;
+    font-size: 16px;
+    background: #ff9fc5;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.02);
+    background: #f47aaa;
+}
+
+.progress {
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.result-icon {
+    font-size: 60px;
+    margin-bottom: 10px;
+}
+
+.result-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #e95c9f;
+    margin: 15px 0;
+}
+
+.result-description {
+    line-height: 1.8;
+    margin: 20px 0;
+}
+
+.recommend {
+    background: #fff0f6;
+    border-radius: 20px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.restart {
+    margin-top: 20px;
+    background: #999;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<!-- スタート画面 -->
+<div id="start">
+
+    <div style="font-size:55px;">🎬</div>
+
+    <h1>ムビタイプ診断</h1>
+
+    <p class="subtitle">
+        あなたの映画タイプを診断します♡
+    </p>
+
+    <p class="start-text">
+        20個の質問に答えて<br>
+        あなたにぴったりの<br>
+        「ムビタイプ」を見つけよう！
+    </p>
+
+    <button onclick="startDiagnosis()">
+        診断スタート♡
+    </button>
+
+</div>
+
+
+<!-- 質問画面 -->
+<div id="quiz" class="hidden">
+
+    <div class="progress" id="progress"></div>
+
+    <div class="question" id="question"></div>
+
+    <div id="answers"></div>
+
+</div>
+
+
+<!-- 結果画面 -->
+<div id="result" class="hidden">
+
+    <div class="result-icon" id="resultIcon"></div>
+
+    <div>
+        あなたのムビタイプは……
+    </div>
+
+    <div class="result-title" id="resultTitle"></div>
+
+    <div class="result-description" id="resultDescription"></div>
+
+    <div class="recommend">
+        🎥 <strong>おすすめ</strong><br>
+        <span id="resultRecommend"></span>
+    </div>
+
+    <button class="restart" onclick="location.reload()">
+        もう一度診断する
+    </button>
+
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+const questions = [
+
+{
+    q:"Q1. 休日の過ごし方にいちばん近いのは？",
+    a:[
+        ["家でゆっくりしたい","Drama"],
+        ["外に出て刺激を受けたい","Art"],
+        ["友達とワイワイしたい","Comedy"],
+        ["新しいことに挑戦したい","Action"]
+    ]
+},
+
+{
+    q:"Q2. 初対面の人と話すときのテンションは？",
+    a:[
+        ["落ち着いて控えめ","Drama"],
+        ["明るくフレンドリー","Comedy"],
+        ["相手に合わせる","Romance"],
+        ["ちょっと緊張する","Horror"]
+    ]
+},
+
+{
+    q:"Q3. 好きな世界観は？",
+    a:[
+        ["現実的でリアル","Documentary"],
+        ["ロマンチックで甘い","Romance"],
+        ["不思議でファンタジー","Fantasy"],
+        ["スリル・緊張感","Horror"]
+    ]
+},
+
+{
+    q:"Q4. 直感と論理、どっちを信じる？",
+    a:[
+        ["論理","Sci-Fi"],
+        ["直感","Horror"],
+        ["状況による","Drama"],
+        ["どちらもあまり気にしない","Comedy"]
+    ]
+},
+
+{
+    q:"Q5. 友達からよく言われる性格は？",
+    a:[
+        ["落ち着いてる","Mystery"],
+        ["明るい","Comedy"],
+        ["マイペース","Art"],
+        ["情熱的","Action"]
+    ]
+},
+
+{
+    q:"Q6. 感情の動き方は？",
+    a:[
+        ["ゆっくり変化する","Mystery"],
+        ["すぐ表に出る","Romance"],
+        ["内側で大きく動く","Art"],
+        ["その時次第","Comedy"]
+    ]
+},
+
+{
+    q:"Q7. 好きなストーリー展開は？",
+    a:[
+        ["じっくり深まる","Mystery"],
+        ["ときめきがある","Romance"],
+        ["世界観が広がる","Fantasy"],
+        ["ハラハラする","Action"]
+    ]
+},
+
+{
+    q:"Q8. 理想の主人公像は？",
+    a:[
+        ["誠実で努力家","Drama"],
+        ["素直でかわいい","Romance"],
+        ["特別な力を持つ","Fantasy"],
+        ["強くて行動的","Action"]
+    ]
+},
+
+{
+    q:"Q9. 映画を見る目的は？",
+    a:[
+        ["考えたい","Mystery"],
+        ["癒されたい","Romance"],
+        ["現実逃避したい","Fantasy"],
+        ["スカッとしたい","Action"]
+    ]
+},
+
+{
+    q:"Q10. 好きなテンポは？",
+    a:[
+        ["ゆっくり","Drama"],
+        ["ほどよく","Romance"],
+        ["変化が多い","Fantasy"],
+        ["速い","Action"]
+    ]
+},
+
+{
+    q:"Q11. 好きな音楽の雰囲気は？",
+    a:[
+        ["静かで繊細","Art"],
+        ["明るくポップ","Comedy"],
+        ["壮大で幻想的","Fantasy"],
+        ["激しく力強い","Action"]
+    ]
+},
+
+{
+    q:"Q12. 好きなキャラクターの関係性は？",
+    a:[
+        ["深い絆","Drama"],
+        ["恋愛","Romance"],
+        ["仲間と冒険","Fantasy"],
+        ["ライバルとの対決","Action"]
+    ]
+},
+
+{
+    q:"Q13. 好きな色のイメージは？",
+    a:[
+        ["青・白","Mystery"],
+        ["ピンク・赤","Romance"],
+        ["紫・水色","Fantasy"],
+        ["黒・金","Action"]
+    ]
+},
+
+{
+    q:"Q14. 自分の性格を一言で言うなら？",
+    a:[
+        ["冷静","Mystery"],
+        ["愛嬌","Romance"],
+        ["夢見がち","Fantasy"],
+        ["勢い","Action"]
+    ]
+},
+
+{
+    q:"Q15. 好きな映画の長さは？",
+    a:[
+        ["長くてもOK","Drama"],
+        ["2時間くらい","Comedy"],
+        ["短めが好き","Action"],
+        ["どれでもいい","Sci-Fi"]
+    ]
+},
+
+{
+    q:"Q16. 好きな結末は？",
+    a:[
+        ["現実的","Documentary"],
+        ["ハッピー","Romance"],
+        ["余韻が残る","Art"],
+        ["逆転・勝利","Action"]
+    ]
+},
+
+{
+    q:"Q17. 好きなキャラの成長タイプは？",
+    a:[
+        ["内面が変わる","Drama"],
+        ["恋を通して変わる","Romance"],
+        ["冒険で変わる","Fantasy"],
+        ["試練で強くなる","Action"]
+    ]
+},
+
+{
+    q:"Q18. 好きな映像の雰囲気は？",
+    a:[
+        ["シンプル","Documentary"],
+        ["かわいい","Comedy"],
+        ["カラフル","Fantasy"],
+        ["ダーク","Horror"]
+    ]
+},
+
+{
+    q:"Q19. 映画館で選びがちなジャンルは？",
+    a:[
+        ["ドラマ","Drama"],
+        ["恋愛","Romance"],
+        ["ファンタジー","Fantasy"],
+        ["アクション","Action"]
+    ]
+},
+
+{
+    q:"Q20. 映画を見終わった後の気分は？",
+    a:[
+        ["考えたい","Mystery"],
+        ["ほっこりしたい","Romance"],
+        ["夢の余韻に浸りたい","Art"],
+        ["スカッとしたい","Action"]
+    ]
+}
+
+];
+
+
+const types = {
+
+Romance:{
+    name:"ロマンスタイプ",
+    icon:"💗",
+    description:"愛嬌・感情豊か。人間関係の機微が好きなあなた。",
+    recommend:"恋愛映画・青春映画"
+},
+
+Mystery:{
+    name:"ミステリータイプ",
+    icon:"🕵️",
+    description:"観察力・洞察力が高く、静かに深い物語を好むあなた。",
+    recommend:"ミステリー・サスペンス"
+},
+
+Drama:{
+    name:"ヒューマンドラマタイプ",
+    icon:"🎬",
+    description:"誠実・内省的で、心に残るストーリーが好きなあなた。",
+    recommend:"ヒューマンドラマ・社会派映画"
+},
+
+Fantasy:{
+    name:"ファンタジータイプ",
+    icon:"🧚",
+    description:"夢見がちで創造力が強く、世界観を重視するあなた。",
+    recommend:"ファンタジー・冒険映画"
+},
+
+Action:{
+    name:"アクションタイプ",
+    icon:"⚡",
+    description:"行動力と勢いがあり、スカッとしたいあなた。",
+    recommend:"アクション・ヒーロー映画"
+},
+
+Comedy:{
+    name:"コメディタイプ",
+    icon:"😂",
+    description:"明るくムードメーカー。気軽に楽しみたいあなた。",
+    recommend:"コメディ・ライトな青春映画"
+},
+
+Horror:{
+    name:"ホラータイプ",
+    icon:"👻",
+    description:"繊細で直感が鋭く、心理的な刺激が好きなあなた。",
+    recommend:"ホラー・スリラー"
+},
+
+"Sci-Fi":{
+    name:"SFタイプ",
+    icon:"🚀",
+    description:"論理的で未来志向。新しい概念や設定が好きなあなた。",
+    recommend:"SF・近未来映画"
+},
+
+Art:{
+    name:"アートタイプ",
+    icon:"🎨",
+    description:"感性豊かで美意識が強く、映像美や余韻を重視するあなた。",
+    recommend:"アート系・インディーズ映画"
+},
+
+Documentary:{
+    name:"ドキュメンタリータイプ",
+    icon:"📹",
+    description:"現実志向で誠実。事実ベースの学びが好きなあなた。",
+    recommend:"ドキュメンタリー・ノンフィクション"
+}
+
+};
+
+
+let current = 0;
+
+let scores = {
+    Romance:0,
+    Mystery:0,
+    Drama:0,
+    Fantasy:0,
+    Action:0,
+    Comedy:0,
+    Horror:0,
+    "Sci-Fi":0,
+    Art:0,
+    Documentary:0
+};
+
+
+function startDiagnosis(){
+
+    document.getElementById("start").classList.add("hidden");
+
+    document.getElementById("quiz").classList.remove("hidden");
+
+    showQuestion();
+
+}
+
+
+function showQuestion(){
+
+    const question = questions[current];
+
+    document.getElementById("progress").textContent =
+        `${current + 1} / ${questions.length}`;
+
+    document.getElementById("question").textContent =
+        question.q;
+
+    const answers =
+        document.getElementById("answers");
+
+    answers.innerHTML = "";
+
+    question.a.forEach(item => {
+
+        const button =
+            document.createElement("button");
+
+        button.textContent = item[0];
+
+        button.onclick = function(){
+
+            scores[item[1]]++;
+
+            current++;
+
+            if(current < questions.length){
+
+                showQuestion();
+
+            }else{
+
+                showResult();
+
+            }
+
+        };
+
+        answers.appendChild(button);
+
+    });
+
+}
+
+
+function showResult(){
+
+    let winner = Object.keys(scores).reduce(
+        (a,b) => scores[a] > scores[b] ? a : b
+    );
+
+    const type = types[winner];
+
+    document.getElementById("quiz")
+        .classList.add("hidden");
+
+    document.getElementById("result")
+        .classList.remove("hidden");
+
+    document.getElementById("resultIcon")
+        .textContent = type.icon;
+
+    document.getElementById("resultTitle")
+        .textContent = type.name;
+
+    document.getElementById("resultDescription")
+        .textContent = type.description;
+
+    document.getElementById("resultRecommend")
+        .textContent = type.recommend;
+
+}
+
+</script>
+
+</body>
+</html>
